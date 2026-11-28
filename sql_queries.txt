@@ -1,0 +1,1290 @@
+mysql> CREATE DATABASE shopping_management;
+Query OK, 1 row affected (0.02 sec)
+
+mysql> use shopping_management;
+Database changed
+mysql> CREATE TABLE products (
+    ->     product_id INT PRIMARY KEY,
+    ->     product_name VARCHAR(100) NOT NULL,
+    ->     category VARCHAR(50) NOT NULL,
+    ->     price DECIMAL(10,2) CHECK(price > 0),
+    ->     stock_quantity INT DEFAULT 0 CHECK(stock_quantity >= 0),
+    ->     supplier VARCHAR(100) NOT NULL,
+    ->     created_date DATE DEFAULT (CURRENT_DATE)
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+mysql> CREATE TABLE customers (
+    ->     customer_id INT PRIMARY KEY,
+    ->     customer_name VARCHAR(100) NOT NULL,
+    ->     email VARCHAR(100) UNIQUE NOT NULL,
+    ->     city VARCHAR(50) NOT NULL,
+    ->     age INT CHECK(age >= 18),
+    ->     registration_date DATE DEFAULT (CURRENT_DATE)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> CREATE TABLE sales (
+    ->     sale_id INT PRIMARY KEY,
+    ->     customer_id INT NOT NULL,
+    ->     product_id INT NOT NULL,
+    ->     quantity INT CHECK(quantity > 0),
+    ->     total_amount DECIMAL(10,2) CHECK(total_amount > 0),
+    ->     payment_mode VARCHAR(30) NOT NULL,
+    ->     sale_date DATE DEFAULT (CURRENT_DATE),
+    ->     FOREIGN KEY(customer_id) REFERENCES customers(customer_id),
+    ->     FOREIGN KEY(product_id) REFERENCES products(product_id)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> SHOW DATABASES;
++---------------------+
+| Database            |
++---------------------+
+| classicmodels       |
+| college             |
+| college_management  |
+| company_management  |
+| companydb           |
+| demo                |
+| flowershop          |
+| food                |
+| foods               |
+| forms               |
+| information_schema  |
+| jwt                 |
+| leave_management    |
+| mothertheresa       |
+| mtieat              |
+| mysql               |
+| performance_schema  |
+| sales_shop          |
+| shopping_management |
+| stu_db              |
+| student_management  |
+| sys                 |
++---------------------+
+22 rows in set (0.00 sec)
+
+mysql> use shopping_management;
+Database changed
+mysql> SHOW TABLES;
++-------------------------------+
+| Tables_in_shopping_management |
++-------------------------------+
+| customers                     |
+| products                      |
+| sales                         |
++-------------------------------+
+3 rows in set (0.00 sec)
+
+mysql> desc products;
++----------------+---------------+------+-----+-----------+-------------------+
+| Field          | Type          | Null | Key | Default   | Extra             |
++----------------+---------------+------+-----+-----------+-------------------+
+| product_id     | int           | NO   | PRI | NULL      |                   |
+| product_name   | varchar(100)  | NO   |     | NULL      |                   |
+| category       | varchar(50)   | NO   |     | NULL      |                   |
+| price          | decimal(10,2) | YES  |     | NULL      |                   |
+| stock_quantity | int           | YES  |     | 0         |                   |
+| supplier       | varchar(100)  | NO   |     | NULL      |                   |
+| created_date   | date          | YES  |     | curdate() | DEFAULT_GENERATED |
++----------------+---------------+------+-----+-----------+-------------------+
+7 rows in set (0.00 sec)
+
+mysql> desc customers;
++-------------------+--------------+------+-----+-----------+-------------------+
+| Field             | Type         | Null | Key | Default   | Extra             |
++-------------------+--------------+------+-----+-----------+-------------------+
+| customer_id       | int          | NO   | PRI | NULL      |                   |
+| customer_name     | varchar(100) | NO   |     | NULL      |                   |
+| email             | varchar(100) | NO   | UNI | NULL      |                   |
+| city              | varchar(50)  | NO   |     | NULL      |                   |
+| age               | int          | YES  |     | NULL      |                   |
+| registration_date | date         | YES  |     | curdate() | DEFAULT_GENERATED |
++-------------------+--------------+------+-----+-----------+-------------------+
+6 rows in set (0.00 sec)
+
+mysql> desc sales;
++--------------+---------------+------+-----+-----------+-------------------+
+| Field        | Type          | Null | Key | Default   | Extra             |
++--------------+---------------+------+-----+-----------+-------------------+
+| sale_id      | int           | NO   | PRI | NULL      |                   |
+| customer_id  | int           | NO   | MUL | NULL      |                   |
+| product_id   | int           | NO   | MUL | NULL      |                   |
+| quantity     | int           | YES  |     | NULL      |                   |
+| total_amount | decimal(10,2) | YES  |     | NULL      |                   |
+| payment_mode | varchar(30)   | NO   |     | NULL      |                   |
+| sale_date    | date          | YES  |     | curdate() | DEFAULT_GENERATED |
++--------------+---------------+------+-----+-----------+-------------------+
+7 rows in set (0.00 sec)
+
+mysql> INSERT INTO products VALUES
+    -> (101,'Samsung Phone','Electronics',25000,15,'TechWorld','2024-01-05'),
+    -> (102,'Dell Laptop','Electronics',55000,10,'TechWorld','2024-01-10'),
+    -> (103,'Office Chair','Furniture',4500,8,'HomeStore','2024-01-12'),
+    -> (104,'Dining Table','Furniture',12000,5,'HomeStore','2024-01-15'),
+    -> (105,'T-Shirt','Clothing',800,50,'FashionHub','2024-01-18'),
+    -> (106,'Jeans','Clothing',1500,30,'FashionHub','2024-01-18'),
+    -> (107,'Sony TV','Electronics',45000,7,'TechMart','2024-01-20'),
+    -> (108,'Refrigerator','Electronics',30000,6,'CoolTech','2024-01-25'),
+    -> (109,'Microwave Oven','Electronics',8000,12,'CoolTech','2024-01-28'),
+    -> (110,'Study Table','Furniture',5000,20,'HomeStore','2024-02-01'),
+    -> (111,'Air Conditioner','Electronics',40000,4,'CoolTech','2024-02-03'),
+    -> (112,'Shoes','Clothing',2500,25,'FashionHub','2024-02-05'),
+    -> (113,'Smart Watch','Electronics',6000,18,'TechWorld','2024-02-08'),
+    -> (114,'Book Shelf','Furniture',7000,9,'HomeStore','2024-02-11'),
+    -> (115,'Headphones','Electronics',3000,22,'TechMart','2024-02-15');
+Query OK, 15 rows affected (0.02 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO customers VALUES
+    -> (1,'Arjun','arjun@gmail.com','Bangalore',24,'2024-01-01'),
+    -> (2,'Akhila','akhila@gmail.com','Chennai',26,'2024-01-05'),
+    -> (3,'Bharath','bharath@gmail.com','Mysore',29,'2024-01-07'),
+    -> (4,'Charan','charan@gmail.com','Hyderabad',32,'2024-01-10'),
+    -> (5,'Divya','divya@gmail.com','Bangalore',23,'2024-01-12'),
+    -> (6,'Esha','esha@gmail.com','Chennai',28,'2024-01-15'),
+    -> (7,'Farhan','farhan@gmail.com','Mumbai',35,'2024-01-18'),
+    -> (8,'Gopal','gopal@gmail.com','Delhi',30,'2024-01-20'),
+    -> (9,'Harini','harini@gmail.com','Mysore',25,'2024-01-22'),
+    -> (10,'Ishaan','ishaan@gmail.com','Pune',27,'2024-01-25'),
+    -> (11,'Jaya','jaya@gmail.com','Hyderabad',29,'2024-01-28'),
+    -> (12,'Kiran','kiran@gmail.com','Bangalore',31,'2024-02-01'),
+    -> (13,'Lavanya','lavanya@gmail.com','Chennai',24,'2024-02-04'),
+    -> (14,'Manoj','manoj@gmail.com','Mysore',33,'2024-02-06'),
+    -> (15,'Nisha','nisha@gmail.com','Pune',22,'2024-02-08');
+Query OK, 15 rows affected (0.02 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO sales VALUES
+    -> (201,1,101,1,25000,'UPI','2024-03-01'),
+    -> (202,2,102,1,55000,'Card','2024-03-01'),
+    -> (203,3,103,2,9000,'Cash','2024-03-02'),
+    -> (204,4,105,3,2400,'UPI','2024-03-03'),
+    -> (205,5,107,1,45000,'Card','2024-03-04'),
+    -> (206,6,108,1,30000,'UPI','2024-03-05'),
+    -> (207,7,109,2,16000,'Cash','2024-03-06'),
+    -> (208,8,110,1,5000,'Card','2024-03-07'),
+    -> (209,9,111,1,40000,'UPI','2024-03-08'),
+    -> (210,10,112,2,5000,'Cash','2024-03-09'),
+    -> (211,11,113,1,6000,'Card','2024-03-10'),
+    -> (212,12,114,1,7000,'UPI','2024-03-11'),
+    -> (213,13,115,2,6000,'Cash','2024-03-12'),
+    -> (214,14,101,1,25000,'Card','2024-03-13'),
+    -> (215,15,102,1,55000,'UPI','2024-03-14'),
+    -> (216,1,104,1,12000,'Cash','2024-03-15'),
+    -> (217,2,106,2,3000,'UPI','2024-03-16'),
+    -> (218,3,107,1,45000,'Card','2024-03-17'),
+    -> (219,4,108,1,30000,'UPI','2024-03-18'),
+    -> (220,5,109,1,8000,'Cash','2024-03-19'),
+    -> (221,6,110,2,10000,'Card','2024-03-20'),
+    -> (222,7,111,1,40000,'UPI','2024-03-21'),
+    -> (223,8,112,1,2500,'Cash','2024-03-22'),
+    -> (224,9,113,2,12000,'Card','2024-03-23'),
+    -> (225,10,115,1,3000,'UPI','2024-03-24');
+Query OK, 25 rows affected (0.02 sec)
+Records: 25  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM products;
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier   | created_date |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld  | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld  | 2024-01-10   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore  | 2024-01-15   |
+|        105 | T-Shirt         | Clothing    |   800.00 |             50 | FashionHub | 2024-01-18   |
+|        106 | Jeans           | Clothing    |  1500.00 |             30 | FashionHub | 2024-01-18   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart   | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech   | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech   | 2024-02-03   |
+|        112 | Shoes           | Clothing    |  2500.00 |             25 | FashionHub | 2024-02-05   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart   | 2024-02-15   |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT product_name, price FROM products;
++-----------------+----------+
+| product_name    | price    |
++-----------------+----------+
+| Samsung Phone   | 25000.00 |
+| Dell Laptop     | 55000.00 |
+| Office Chair    |  4500.00 |
+| Dining Table    | 12000.00 |
+| T-Shirt         |   800.00 |
+| Jeans           |  1500.00 |
+| Sony TV         | 45000.00 |
+| Refrigerator    | 30000.00 |
+| Microwave Oven  |  8000.00 |
+| Study Table     |  5000.00 |
+| Air Conditioner | 40000.00 |
+| Shoes           |  2500.00 |
+| Smart Watch     |  6000.00 |
+| Book Shelf      |  7000.00 |
+| Headphones      |  3000.00 |
++-----------------+----------+
+15 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT DISTINCT category FROM products;
++-------------+
+| category    |
++-------------+
+| Electronics |
+| Furniture   |
+| Clothing    |
++-------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price > 5000;
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore | 2024-01-15   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech  | 2024-01-28   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld | 2024-02-08   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore | 2024-02-11   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price < 2000;
++------------+--------------+----------+---------+----------------+------------+--------------+
+| product_id | product_name | category | price   | stock_quantity | supplier   | created_date |
++------------+--------------+----------+---------+----------------+------------+--------------+
+|        105 | T-Shirt      | Clothing |  800.00 |             50 | FashionHub | 2024-01-18   |
+|        106 | Jeans        | Clothing | 1500.00 |             30 | FashionHub | 2024-01-18   |
++------------+--------------+----------+---------+----------------+------------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category='Electronics';
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech  | 2024-01-28   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld | 2024-02-08   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart  | 2024-02-15   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+8 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM products WHERE stock_quantity < 10;
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore | 2024-01-12   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore | 2024-01-15   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore | 2024-02-11   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE category='Electronics' AND price > 10000;
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE category='Electronics' OR category='Furniture';
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore | 2024-01-12   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore | 2024-01-15   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech  | 2024-01-28   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore | 2024-02-01   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld | 2024-02-08   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore | 2024-02-11   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart  | 2024-02-15   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE NOT category='Clothing';
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore | 2024-01-12   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore | 2024-01-15   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech  | 2024-01-28   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore | 2024-02-01   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld | 2024-02-08   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore | 2024-02-11   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart  | 2024-02-15   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE product_name LIKE 'S%';
++------------+---------------+-------------+----------+----------------+------------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier   | created_date |
++------------+---------------+-------------+----------+----------------+------------+--------------+
+|        101 | Samsung Phone | Electronics | 25000.00 |             15 | TechWorld  | 2024-01-05   |
+|        107 | Sony TV       | Electronics | 45000.00 |              7 | TechMart   | 2024-01-20   |
+|        110 | Study Table   | Furniture   |  5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        112 | Shoes         | Clothing    |  2500.00 |             25 | FashionHub | 2024-02-05   |
+|        113 | Smart Watch   | Electronics |  6000.00 |             18 | TechWorld  | 2024-02-08   |
++------------+---------------+-------------+----------+----------------+------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE product_name LIKE '%e';
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier  | created_date |
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        104 | Dining Table  | Furniture   | 12000.00 |              5 | HomeStore | 2024-01-15   |
+|        110 | Study Table   | Furniture   |  5000.00 |             20 | HomeStore | 2024-02-01   |
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM products
+    -> WHERE product_name LIKE '%Phone%';
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier  | created_date |
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        115 | Headphones    | Electronics |  3000.00 |             22 | TechMart  | 2024-02-15   |
++------------+---------------+-------------+----------+----------------+-----------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers
+    -> WHERE customer_name LIKE 'A%';
++-------------+---------------+------------------+-----------+------+-------------------+
+| customer_id | customer_name | email            | city      | age  | registration_date |
++-------------+---------------+------------------+-----------+------+-------------------+
+|           1 | Arjun         | arjun@gmail.com  | Bangalore |   24 | 2024-01-01        |
+|           2 | Akhila        | akhila@gmail.com | Chennai   |   26 | 2024-01-05        |
++-------------+---------------+------------------+-----------+------+-------------------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM customers
+    -> WHERE city IN ('Bangalore','Chennai','Mysore');
++-------------+---------------+-------------------+-----------+------+-------------------+
+| customer_id | customer_name | email             | city      | age  | registration_date |
++-------------+---------------+-------------------+-----------+------+-------------------+
+|           1 | Arjun         | arjun@gmail.com   | Bangalore |   24 | 2024-01-01        |
+|           2 | Akhila        | akhila@gmail.com  | Chennai   |   26 | 2024-01-05        |
+|           3 | Bharath       | bharath@gmail.com | Mysore    |   29 | 2024-01-07        |
+|           5 | Divya         | divya@gmail.com   | Bangalore |   23 | 2024-01-12        |
+|           6 | Esha          | esha@gmail.com    | Chennai   |   28 | 2024-01-15        |
+|           9 | Harini        | harini@gmail.com  | Mysore    |   25 | 2024-01-22        |
+|          12 | Kiran         | kiran@gmail.com   | Bangalore |   31 | 2024-02-01        |
+|          13 | Lavanya       | lavanya@gmail.com | Chennai   |   24 | 2024-02-04        |
+|          14 | Manoj         | manoj@gmail.com   | Mysore    |   33 | 2024-02-06        |
++-------------+---------------+-------------------+-----------+------+-------------------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE price BETWEEN 1000 AND 10000;
++------------+----------------+-------------+---------+----------------+------------+--------------+
+| product_id | product_name   | category    | price   | stock_quantity | supplier   | created_date |
++------------+----------------+-------------+---------+----------------+------------+--------------+
+|        103 | Office Chair   | Furniture   | 4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        106 | Jeans          | Clothing    | 1500.00 |             30 | FashionHub | 2024-01-18   |
+|        109 | Microwave Oven | Electronics | 8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        110 | Study Table    | Furniture   | 5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        112 | Shoes          | Clothing    | 2500.00 |             25 | FashionHub | 2024-02-05   |
+|        113 | Smart Watch    | Electronics | 6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        114 | Book Shelf     | Furniture   | 7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        115 | Headphones     | Electronics | 3000.00 |             22 | TechMart   | 2024-02-15   |
++------------+----------------+-------------+---------+----------------+------------+--------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE price BETWEEN 1000 AND 10000;
++------------+----------------+-------------+---------+----------------+------------+--------------+
+| product_id | product_name   | category    | price   | stock_quantity | supplier   | created_date |
++------------+----------------+-------------+---------+----------------+------------+--------------+
+|        103 | Office Chair   | Furniture   | 4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        106 | Jeans          | Clothing    | 1500.00 |             30 | FashionHub | 2024-01-18   |
+|        109 | Microwave Oven | Electronics | 8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        110 | Study Table    | Furniture   | 5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        112 | Shoes          | Clothing    | 2500.00 |             25 | FashionHub | 2024-02-05   |
+|        113 | Smart Watch    | Electronics | 6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        114 | Book Shelf     | Furniture   | 7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        115 | Headphones     | Electronics | 3000.00 |             22 | TechMart   | 2024-02-15   |
++------------+----------------+-------------+---------+----------------+------------+--------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> WHERE supplier LIKE '%Tech%';
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech  | 2024-01-28   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld | 2024-02-08   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart  | 2024-02-15   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC;
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier   | created_date |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+|        105 | T-Shirt         | Clothing    |   800.00 |             50 | FashionHub | 2024-01-18   |
+|        106 | Jeans           | Clothing    |  1500.00 |             30 | FashionHub | 2024-01-18   |
+|        112 | Shoes           | Clothing    |  2500.00 |             25 | FashionHub | 2024-02-05   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart   | 2024-02-15   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore  | 2024-01-15   |
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld  | 2024-01-05   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech   | 2024-01-25   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech   | 2024-02-03   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart   | 2024-01-20   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld  | 2024-01-10   |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC;
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier   | created_date |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld  | 2024-01-10   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart   | 2024-01-20   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech   | 2024-02-03   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech   | 2024-01-25   |
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld  | 2024-01-05   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore  | 2024-01-15   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart   | 2024-02-15   |
+|        112 | Shoes           | Clothing    |  2500.00 |             25 | FashionHub | 2024-02-05   |
+|        106 | Jeans           | Clothing    |  1500.00 |             30 | FashionHub | 2024-01-18   |
+|        105 | T-Shirt         | Clothing    |   800.00 |             50 | FashionHub | 2024-01-18   |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC limit 5;
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier  | created_date |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld | 2024-01-10   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart  | 2024-01-20   |
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech  | 2024-02-03   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech  | 2024-01-25   |
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld | 2024-01-05   |
++------------+-----------------+-------------+----------+----------------+-----------+--------------+
+5 rows in set (0.01 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC limit 5;
++------------+--------------+-------------+---------+----------------+------------+--------------+
+| product_id | product_name | category    | price   | stock_quantity | supplier   | created_date |
++------------+--------------+-------------+---------+----------------+------------+--------------+
+|        105 | T-Shirt      | Clothing    |  800.00 |             50 | FashionHub | 2024-01-18   |
+|        106 | Jeans        | Clothing    | 1500.00 |             30 | FashionHub | 2024-01-18   |
+|        112 | Shoes        | Clothing    | 2500.00 |             25 | FashionHub | 2024-02-05   |
+|        115 | Headphones   | Electronics | 3000.00 |             22 | TechMart   | 2024-02-15   |
+|        103 | Office Chair | Furniture   | 4500.00 |              8 | HomeStore  | 2024-01-12   |
++------------+--------------+-------------+---------+----------------+------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers ORDER BY customer_name;
++-------------+---------------+-------------------+-----------+------+-------------------+
+| customer_id | customer_name | email             | city      | age  | registration_date |
++-------------+---------------+-------------------+-----------+------+-------------------+
+|           2 | Akhila        | akhila@gmail.com  | Chennai   |   26 | 2024-01-05        |
+|           1 | Arjun         | arjun@gmail.com   | Bangalore |   24 | 2024-01-01        |
+|           3 | Bharath       | bharath@gmail.com | Mysore    |   29 | 2024-01-07        |
+|           4 | Charan        | charan@gmail.com  | Hyderabad |   32 | 2024-01-10        |
+|           5 | Divya         | divya@gmail.com   | Bangalore |   23 | 2024-01-12        |
+|           6 | Esha          | esha@gmail.com    | Chennai   |   28 | 2024-01-15        |
+|           7 | Farhan        | farhan@gmail.com  | Mumbai    |   35 | 2024-01-18        |
+|           8 | Gopal         | gopal@gmail.com   | Delhi     |   30 | 2024-01-20        |
+|           9 | Harini        | harini@gmail.com  | Mysore    |   25 | 2024-01-22        |
+|          10 | Ishaan        | ishaan@gmail.com  | Pune      |   27 | 2024-01-25        |
+|          11 | Jaya          | jaya@gmail.com    | Hyderabad |   29 | 2024-01-28        |
+|          12 | Kiran         | kiran@gmail.com   | Bangalore |   31 | 2024-02-01        |
+|          13 | Lavanya       | lavanya@gmail.com | Chennai   |   24 | 2024-02-04        |
+|          14 | Manoj         | manoj@gmail.com   | Mysore    |   33 | 2024-02-06        |
+|          15 | Nisha         | nisha@gmail.com   | Pune      |   22 | 2024-02-08        |
++-------------+---------------+-------------------+-----------+------+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM sales
+    -> ORDER BY sale_date DESC
+    -> LIMIT 10;
++---------+-------------+------------+----------+--------------+--------------+------------+
+| sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------+-------------+------------+----------+--------------+--------------+------------+
+|     225 |          10 |        115 |        1 |      3000.00 | UPI          | 2024-03-24 |
+|     224 |           9 |        113 |        2 |     12000.00 | Card         | 2024-03-23 |
+|     223 |           8 |        112 |        1 |      2500.00 | Cash         | 2024-03-22 |
+|     222 |           7 |        111 |        1 |     40000.00 | UPI          | 2024-03-21 |
+|     221 |           6 |        110 |        2 |     10000.00 | Card         | 2024-03-20 |
+|     220 |           5 |        109 |        1 |      8000.00 | Cash         | 2024-03-19 |
+|     219 |           4 |        108 |        1 |     30000.00 | UPI          | 2024-03-18 |
+|     218 |           3 |        107 |        1 |     45000.00 | Card         | 2024-03-17 |
+|     217 |           2 |        106 |        2 |      3000.00 | UPI          | 2024-03-16 |
+|     216 |           1 |        104 |        1 |     12000.00 | Cash         | 2024-03-15 |
++---------+-------------+------------+----------+--------------+--------------+------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products
+    -> ORDER BY stock_quantity;
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier   | created_date |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+|        111 | Air Conditioner | Electronics | 40000.00 |              4 | CoolTech   | 2024-02-03   |
+|        104 | Dining Table    | Furniture   | 12000.00 |              5 | HomeStore  | 2024-01-15   |
+|        108 | Refrigerator    | Electronics | 30000.00 |              6 | CoolTech   | 2024-01-25   |
+|        107 | Sony TV         | Electronics | 45000.00 |              7 | TechMart   | 2024-01-20   |
+|        103 | Office Chair    | Furniture   |  4500.00 |              8 | HomeStore  | 2024-01-12   |
+|        114 | Book Shelf      | Furniture   |  7000.00 |              9 | HomeStore  | 2024-02-11   |
+|        102 | Dell Laptop     | Electronics | 55000.00 |             10 | TechWorld  | 2024-01-10   |
+|        109 | Microwave Oven  | Electronics |  8000.00 |             12 | CoolTech   | 2024-01-28   |
+|        101 | Samsung Phone   | Electronics | 25000.00 |             15 | TechWorld  | 2024-01-05   |
+|        113 | Smart Watch     | Electronics |  6000.00 |             18 | TechWorld  | 2024-02-08   |
+|        110 | Study Table     | Furniture   |  5000.00 |             20 | HomeStore  | 2024-02-01   |
+|        115 | Headphones      | Electronics |  3000.00 |             22 | TechMart   | 2024-02-15   |
+|        112 | Shoes           | Clothing    |  2500.00 |             25 | FashionHub | 2024-02-05   |
+|        106 | Jeans           | Clothing    |  1500.00 |             30 | FashionHub | 2024-01-18   |
+|        105 | T-Shirt         | Clothing    |   800.00 |             50 | FashionHub | 2024-01-18   |
++------------+-----------------+-------------+----------+----------------+------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> UPDATE products
+    -> SET price = 26000
+    -> WHERE product_id=101;
+Query OK, 1 row affected (0.02 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE products
+    -> SET price = price*1.10
+    -> WHERE category='Electronics';
+Query OK, 8 rows affected (0.02 sec)
+Rows matched: 8  Changed: 8  Warnings: 0
+
+mysql> UPDATE products
+    -> SET stock_quantity=25
+    -> WHERE product_id=103;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers
+    -> SET city='Pune'
+    -> WHERE customer_id=1;
+Query OK, 1 row affected (0.02 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers
+    -> SET email='newmail@gmail.com'
+    -> WHERE customer_id=2;
+Query OK, 1 row affected (0.02 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE sales
+    -> SET payment_mode='Card'
+    -> WHERE sale_id=201;
+Query OK, 1 row affected (0.02 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+
+ delete from sales
+    -> where product_id=115;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> delete from products where product_id=115;
+Query OK, 1 row affected (0.02 sec)
+
+mysql> delete from sales
+    -> where customer_id=15;
+Query OK, 1 row affected (0.02 sec)
+
+mysql> delete from customers where customer_id=15;
+Query OK, 1 row affected (0.01 sec)
+
+
+mysql> DELETE FROM sales
+    -> WHERE sale_date < '2024-03-05';
+Query OK, 5 rows affected (0.02 sec)
+
+mysql> ALTER TABLE products
+    -> ADD discount_percentage INT;
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customers
+    -> ADD mobile_number VARCHAR(15);
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> ALTER TABLE products
+    -> MODIFY supplier VARCHAR(150);
+Query OK, 0 rows affected (0.09 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products
+    -> CHANGE created_date product_added_date DATE;
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products
+    -> ADD product_status VARCHAR(20)
+    -> DEFAULT 'Available';
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customers
+    -> DROP COLUMN mobile_number;
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ^C
+mysql> DESC products;
++---------------------+---------------+------+-----+-----------+-------+
+| Field               | Type          | Null | Key | Default   | Extra |
++---------------------+---------------+------+-----+-----------+-------+
+| product_id          | int           | NO   | PRI | NULL      |       |
+| product_name        | varchar(100)  | NO   |     | NULL      |       |
+| category            | varchar(50)   | NO   |     | NULL      |       |
+| price               | decimal(10,2) | YES  |     | NULL      |       |
+| stock_quantity      | int           | YES  |     | 0         |       |
+| supplier            | varchar(150)  | YES  |     | NULL      |       |
+| product_added_date  | date          | YES  |     | NULL      |       |
+| discount_percentage | int           | YES  |     | NULL      |       |
+| product_status      | varchar(20)   | YES  |     | Available |       |
++---------------------+---------------+------+-----+-----------+-------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT COUNT(*) AS TotalProducts
+    -> FROM products;
++---------------+
+| TotalProducts |
++---------------+
+|            15 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT COUNT(*) AS TotalCustomers
+    -> FROM customers;
++----------------+
+| TotalCustomers |
++----------------+
+|             15 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT COUNT(*) AS TotalSales
+    -> FROM sales;
++------------+
+| TotalSales |
++------------+
+|         20 |
++------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT SUM(total_amount) AS TotalRevenue
+    -> FROM sales;
++--------------+
+| TotalRevenue |
++--------------+
+|    360500.00 |
++--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(price) AS AveragePrice
+    -> FROM products;
++--------------+
+| AveragePrice |
++--------------+
+| 17840.000000 |
++--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MAX(price) AS HighestPrice
+    -> FROM products;
++--------------+
+| HighestPrice |
++--------------+
+|     60500.00 |
++--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MIN(price) AS LowestPrice
+    -> FROM products;
++-------------+
+| LowestPrice |
++-------------+
+|      800.00 |
++-------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT MAX(total_amount) AS HighestTransaction
+    -> FROM sales;
++--------------------+
+| HighestTransaction |
++--------------------+
+|           55000.00 |
++--------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT SUM(quantity) AS TotalSoldQuantity
+    -> FROM sales;
++-------------------+
+| TotalSoldQuantity |
++-------------------+
+|                26 |
++-------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(total_amount) AS AverageTransaction
+    -> FROM sales;
++--------------------+
+| AverageTransaction |
++--------------------+
+|       18025.000000 |
++--------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT category,COUNT(*)
+    -> FROM products
+    -> GROUP BY category;
++-------------+----------+
+| category    | COUNT(*) |
++-------------+----------+
+| Electronics |        8 |
+| Furniture   |        4 |
+| Clothing    |        3 |
++-------------+----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT category,AVG(price)
+    -> FROM products
+    -> GROUP BY category;
++-------------+--------------+
+| category    | AVG(price)   |
++-------------+--------------+
+| Electronics | 29287.500000 |
+| Furniture   |  7125.000000 |
+| Clothing    |  1600.000000 |
++-------------+--------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT category,SUM(stock_quantity)
+    -> FROM products
+    -> GROUP BY category;
++-------------+---------------------+
+| category    | SUM(stock_quantity) |
++-------------+---------------------+
+| Electronics |                  94 |
+| Furniture   |                  59 |
+| Clothing    |                 105 |
++-------------+---------------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT p.category,SUM(s.total_amount)
+    -> FROM products p
+    -> JOIN sales s
+    -> ON p.product_id=s.product_id
+    -> GROUP BY p.category;
++-------------+---------------------+
+| category    | SUM(s.total_amount) |
++-------------+---------------------+
+| Electronics |           316000.00 |
+| Furniture   |            34000.00 |
+| Clothing    |            10500.00 |
++-------------+---------------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT payment_mode,COUNT(*)
+    -> FROM sales
+    -> GROUP BY payment_mode;
++--------------+----------+
+| payment_mode | COUNT(*) |
++--------------+----------+
+| UPI          |        8 |
+| Cash         |        6 |
+| Card         |        6 |
++--------------+----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT product_id,SUM(quantity)
+    -> FROM sales
+    -> GROUP BY product_id;
++------------+---------------+
+| product_id | SUM(quantity) |
++------------+---------------+
+|        101 |             1 |
+|        102 |             1 |
+|        104 |             1 |
+|        106 |             2 |
+|        107 |             1 |
+|        108 |             2 |
+|        109 |             3 |
+|        110 |             3 |
+|        111 |             2 |
+|        112 |             3 |
+|        113 |             3 |
+|        114 |             1 |
+|        115 |             3 |
++------------+---------------+
+13 rows in set (0.00 sec)
+
+mysql> SELECT category,COUNT(*)
+    -> FROM products
+    -> GROUP BY category
+    -> HAVING COUNT(*)>3;
++-------------+----------+
+| category    | COUNT(*) |
++-------------+----------+
+| Electronics |        8 |
+| Furniture   |        4 |
++-------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT product_id,SUM(quantity)
+    -> FROM sales
+    -> GROUP BY product_id
+    -> HAVING SUM(quantity)>5;
+Empty set (0.00 sec)
+
+mysql> SELECT payment_mode,COUNT(*)
+    -> FROM sales
+    -> GROUP BY payment_mode
+    -> HAVING COUNT(*)>5;
++--------------+----------+
+| payment_mode | COUNT(*) |
++--------------+----------+
+| UPI          |        8 |
+| Cash         |        6 |
+| Card         |        6 |
++--------------+----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,s.*
+    -> FROM customers c
+    -> INNER JOIN sales s
+    -> ON c.customer_id=s.customer_id;
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+| customer_name | sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+| Arjun         |     216 |           1 |        104 |        1 |     12000.00 | Cash         | 2024-03-15 |
+| Akhila        |     217 |           2 |        106 |        2 |      3000.00 | UPI          | 2024-03-16 |
+| Bharath       |     218 |           3 |        107 |        1 |     45000.00 | Card         | 2024-03-17 |
+| Charan        |     219 |           4 |        108 |        1 |     30000.00 | UPI          | 2024-03-18 |
+| Divya         |     220 |           5 |        109 |        1 |      8000.00 | Cash         | 2024-03-19 |
+| Esha          |     206 |           6 |        108 |        1 |     30000.00 | UPI          | 2024-03-05 |
+| Esha          |     221 |           6 |        110 |        2 |     10000.00 | Card         | 2024-03-20 |
+| Farhan        |     207 |           7 |        109 |        2 |     16000.00 | Cash         | 2024-03-06 |
+| Farhan        |     222 |           7 |        111 |        1 |     40000.00 | UPI          | 2024-03-21 |
+| Gopal         |     208 |           8 |        110 |        1 |      5000.00 | Card         | 2024-03-07 |
+| Gopal         |     223 |           8 |        112 |        1 |      2500.00 | Cash         | 2024-03-22 |
+| Harini        |     209 |           9 |        111 |        1 |     40000.00 | UPI          | 2024-03-08 |
+| Harini        |     224 |           9 |        113 |        2 |     12000.00 | Card         | 2024-03-23 |
+| Ishaan        |     210 |          10 |        112 |        2 |      5000.00 | Cash         | 2024-03-09 |
+| Ishaan        |     225 |          10 |        115 |        1 |      3000.00 | UPI          | 2024-03-24 |
+| Jaya          |     211 |          11 |        113 |        1 |      6000.00 | Card         | 2024-03-10 |
+| Kiran         |     212 |          12 |        114 |        1 |      7000.00 | UPI          | 2024-03-11 |
+| Lavanya       |     213 |          13 |        115 |        2 |      6000.00 | Cash         | 2024-03-12 |
+| Manoj         |     214 |          14 |        101 |        1 |     25000.00 | Card         | 2024-03-13 |
+| Nisha         |     215 |          15 |        102 |        1 |     55000.00 | UPI          | 2024-03-14 |
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+20 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT p.product_name,SUM(s.quantity)
+    -> FROM products p
+    -> INNER JOIN sales s
+    -> ON p.product_id=s.product_id
+    -> GROUP BY p.product_name;
++-----------------+-----------------+
+| product_name    | SUM(s.quantity) |
++-----------------+-----------------+
+| Refrigerator    |               2 |
+| Microwave Oven  |               3 |
+| Study Table     |               3 |
+| Air Conditioner |               2 |
+| Shoes           |               3 |
+| Smart Watch     |               3 |
+| Book Shelf      |               1 |
+| Headphones      |               3 |
+| Samsung Phone   |               1 |
+| Dell Laptop     |               1 |
+| Dining Table    |               1 |
+| Jeans           |               2 |
+| Sony TV         |               1 |
++-----------------+-----------------+
+13 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,
+    ->        p.product_name,
+    ->        s.total_amount
+    -> FROM customers c
+    -> JOIN sales s
+    -> ON c.customer_id=s.customer_id
+    -> JOIN products p
+    -> ON p.product_id=s.product_id;
++---------------+-----------------+--------------+
+| customer_name | product_name    | total_amount |
++---------------+-----------------+--------------+
+| Arjun         | Dining Table    |     12000.00 |
+| Akhila        | Jeans           |      3000.00 |
+| Bharath       | Sony TV         |     45000.00 |
+| Charan        | Refrigerator    |     30000.00 |
+| Divya         | Microwave Oven  |      8000.00 |
+| Esha          | Refrigerator    |     30000.00 |
+| Esha          | Study Table     |     10000.00 |
+| Farhan        | Microwave Oven  |     16000.00 |
+| Farhan        | Air Conditioner |     40000.00 |
+| Gopal         | Study Table     |      5000.00 |
+| Gopal         | Shoes           |      2500.00 |
+| Harini        | Air Conditioner |     40000.00 |
+| Harini        | Smart Watch     |     12000.00 |
+| Ishaan        | Shoes           |      5000.00 |
+| Ishaan        | Headphones      |      3000.00 |
+| Jaya          | Smart Watch     |      6000.00 |
+| Kiran         | Book Shelf      |      7000.00 |
+| Lavanya       | Headphones      |      6000.00 |
+| Manoj         | Samsung Phone   |     25000.00 |
+| Nisha         | Dell Laptop     |     55000.00 |
++---------------+-----------------+--------------+
+20 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,p.product_name
+    -> FROM customers c
+    -> JOIN sales s
+    -> ON c.customer_id=s.customer_id
+    -> JOIN products p
+    -> ON p.product_id=s.product_id;
++---------------+-----------------+
+| customer_name | product_name    |
++---------------+-----------------+
+| Arjun         | Dining Table    |
+| Akhila        | Jeans           |
+| Bharath       | Sony TV         |
+| Charan        | Refrigerator    |
+| Divya         | Microwave Oven  |
+| Esha          | Refrigerator    |
+| Esha          | Study Table     |
+| Farhan        | Microwave Oven  |
+| Farhan        | Air Conditioner |
+| Gopal         | Study Table     |
+| Gopal         | Shoes           |
+| Harini        | Air Conditioner |
+| Harini        | Smart Watch     |
+| Ishaan        | Shoes           |
+| Ishaan        | Headphones      |
+| Jaya          | Smart Watch     |
+| Kiran         | Book Shelf      |
+| Lavanya       | Headphones      |
+| Manoj         | Samsung Phone   |
+| Nisha         | Dell Laptop     |
++---------------+-----------------+
+20 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,s.sale_id
+    -> FROM customers c
+    -> LEFT JOIN sales s
+    -> ON c.customer_id=s.customer_id;
++---------------+---------+
+| customer_name | sale_id |
++---------------+---------+
+| Arjun         |     216 |
+| Akhila        |     217 |
+| Bharath       |     218 |
+| Charan        |     219 |
+| Divya         |     220 |
+| Esha          |     206 |
+| Esha          |     221 |
+| Farhan        |     207 |
+| Farhan        |     222 |
+| Gopal         |     208 |
+| Gopal         |     223 |
+| Harini        |     209 |
+| Harini        |     224 |
+| Ishaan        |     210 |
+| Ishaan        |     225 |
+| Jaya          |     211 |
+| Kiran         |     212 |
+| Lavanya       |     213 |
+| Manoj         |     214 |
+| Nisha         |     215 |
++---------------+---------+
+20 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name,s.sale_id
+    -> FROM products p
+    -> LEFT JOIN sales s
+    -> ON p.product_id=s.product_id;
++-----------------+---------+
+| product_name    | sale_id |
++-----------------+---------+
+| Samsung Phone   |     214 |
+| Dell Laptop     |     215 |
+| Office Chair    |    NULL |
+| Dining Table    |     216 |
+| T-Shirt         |    NULL |
+| Jeans           |     217 |
+| Sony TV         |     218 |
+| Refrigerator    |     206 |
+| Refrigerator    |     219 |
+| Microwave Oven  |     207 |
+| Microwave Oven  |     220 |
+| Study Table     |     208 |
+| Study Table     |     221 |
+| Air Conditioner |     209 |
+| Air Conditioner |     222 |
+| Shoes           |     210 |
+| Shoes           |     223 |
+| Smart Watch     |     211 |
+| Smart Watch     |     224 |
+| Book Shelf      |     212 |
+| Headphones      |     213 |
+| Headphones      |     225 |
++-----------------+---------+
+22 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,s.*
+    -> FROM customers c
+    -> RIGHT JOIN sales s
+    -> ON c.customer_id=s.customer_id;
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+| customer_name | sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+| Esha          |     206 |           6 |        108 |        1 |     30000.00 | UPI          | 2024-03-05 |
+| Farhan        |     207 |           7 |        109 |        2 |     16000.00 | Cash         | 2024-03-06 |
+| Gopal         |     208 |           8 |        110 |        1 |      5000.00 | Card         | 2024-03-07 |
+| Harini        |     209 |           9 |        111 |        1 |     40000.00 | UPI          | 2024-03-08 |
+| Ishaan        |     210 |          10 |        112 |        2 |      5000.00 | Cash         | 2024-03-09 |
+| Jaya          |     211 |          11 |        113 |        1 |      6000.00 | Card         | 2024-03-10 |
+| Kiran         |     212 |          12 |        114 |        1 |      7000.00 | UPI          | 2024-03-11 |
+| Lavanya       |     213 |          13 |        115 |        2 |      6000.00 | Cash         | 2024-03-12 |
+| Manoj         |     214 |          14 |        101 |        1 |     25000.00 | Card         | 2024-03-13 |
+| Nisha         |     215 |          15 |        102 |        1 |     55000.00 | UPI          | 2024-03-14 |
+| Arjun         |     216 |           1 |        104 |        1 |     12000.00 | Cash         | 2024-03-15 |
+| Akhila        |     217 |           2 |        106 |        2 |      3000.00 | UPI          | 2024-03-16 |
+| Bharath       |     218 |           3 |        107 |        1 |     45000.00 | Card         | 2024-03-17 |
+| Charan        |     219 |           4 |        108 |        1 |     30000.00 | UPI          | 2024-03-18 |
+| Divya         |     220 |           5 |        109 |        1 |      8000.00 | Cash         | 2024-03-19 |
+| Esha          |     221 |           6 |        110 |        2 |     10000.00 | Card         | 2024-03-20 |
+| Farhan        |     222 |           7 |        111 |        1 |     40000.00 | UPI          | 2024-03-21 |
+| Gopal         |     223 |           8 |        112 |        1 |      2500.00 | Cash         | 2024-03-22 |
+| Harini        |     224 |           9 |        113 |        2 |     12000.00 | Card         | 2024-03-23 |
+| Ishaan        |     225 |          10 |        115 |        1 |      3000.00 | UPI          | 2024-03-24 |
++---------------+---------+-------------+------------+----------+--------------+--------------+------------+
+20 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name,
+    ->        p.product_name,
+    ->        p.category,
+    ->        s.quantity,
+    ->        s.payment_mode,
+    ->        s.total_amount
+    -> FROM sales s
+    -> JOIN customers c
+    -> ON c.customer_id=s.customer_id
+    -> JOIN products p
+    -> ON p.product_id=s.product_id;
++---------------+-----------------+-------------+----------+--------------+--------------+
+| customer_name | product_name    | category    | quantity | payment_mode | total_amount |
++---------------+-----------------+-------------+----------+--------------+--------------+
+| Arjun         | Dining Table    | Furniture   |        1 | Cash         |     12000.00 |
+| Akhila        | Jeans           | Clothing    |        2 | UPI          |      3000.00 |
+| Bharath       | Sony TV         | Electronics |        1 | Card         |     45000.00 |
+| Charan        | Refrigerator    | Electronics |        1 | UPI          |     30000.00 |
+| Divya         | Microwave Oven  | Electronics |        1 | Cash         |      8000.00 |
+| Esha          | Refrigerator    | Electronics |        1 | UPI          |     30000.00 |
+| Esha          | Study Table     | Furniture   |        2 | Card         |     10000.00 |
+| Farhan        | Microwave Oven  | Electronics |        2 | Cash         |     16000.00 |
+| Farhan        | Air Conditioner | Electronics |        1 | UPI          |     40000.00 |
+| Gopal         | Study Table     | Furniture   |        1 | Card         |      5000.00 |
+| Gopal         | Shoes           | Clothing    |        1 | Cash         |      2500.00 |
+| Harini        | Air Conditioner | Electronics |        1 | UPI          |     40000.00 |
+| Harini        | Smart Watch     | Electronics |        2 | Card         |     12000.00 |
+| Ishaan        | Shoes           | Clothing    |        2 | Cash         |      5000.00 |
+| Ishaan        | Headphones      | Electronics |        1 | UPI          |      3000.00 |
+| Jaya          | Smart Watch     | Electronics |        1 | Card         |      6000.00 |
+| Kiran         | Book Shelf      | Furniture   |        1 | UPI          |      7000.00 |
+| Lavanya       | Headphones      | Electronics |        2 | Cash         |      6000.00 |
+| Manoj         | Samsung Phone   | Electronics |        1 | Card         |     25000.00 |
+| Nisha         | Dell Laptop     | Electronics |        1 | UPI          |     55000.00 |
++---------------+-----------------+-------------+----------+--------------+--------------+
+20 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name,
+    ->        SUM(s.total_amount) Revenue
+    -> FROM products p
+    -> JOIN sales s
+    -> ON p.product_id=s.product_id
+    -> GROUP BY p.product_name
+    -> ORDER BY Revenue DESC
+    -> LIMIT 1;
++-----------------+----------+
+| product_name    | Revenue  |
++-----------------+----------+
+| Air Conditioner | 80000.00 |
++-----------------+----------+
+1 row in set (0.01 sec)
+
+mysql> SELECT c.customer_name,
+    ->        MAX(s.total_amount)
+    -> FROM customers c
+    -> JOIN sales s
+    -> ON c.customer_id=s.customer_id
+    -> GROUP BY c.customer_name
+    -> ORDER BY MAX(s.total_amount) DESC
+    -> LIMIT 1;
++---------------+---------------------+
+| customer_name | MAX(s.total_amount) |
++---------------+---------------------+
+| Nisha         |            55000.00 |
++---------------+---------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT p.*
+    -> FROM products p
+    -> LEFT JOIN sales s
+    -> ON p.product_id=s.product_id
+    -> WHERE s.sale_id IS NULL;
++------------+--------------+-----------+---------+----------------+------------+--------------------+---------------------+----------------+
+| product_id | product_name | category  | price   | stock_quantity | supplier   | product_added_date | discount_percentage | product_status |
++------------+--------------+-----------+---------+----------------+------------+--------------------+---------------------+----------------+
+|        103 | Office Chair | Furniture | 4500.00 |             25 | HomeStore  | 2024-01-12         |                NULL | Available      |
+|        105 | T-Shirt      | Clothing  |  800.00 |             50 | FashionHub | 2024-01-18         |                NULL | Available      |
++------------+--------------+-----------+---------+----------------+------------+--------------------+---------------------+----------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT c.*
+    -> FROM customers c
+    -> LEFT JOIN sales s
+    -> ON c.customer_id=s.customer_id
+    -> WHERE s.sale_id IS NULL;
+Empty set (0.00 sec)
+
+mysql> SELECT p.category,
+    ->        SUM(s.total_amount) Revenue
+    -> FROM products p
+    -> JOIN sales s
+    -> ON p.product_id=s.product_id
+    -> GROUP BY p.category
+    -> ORDER BY Revenue DESC
+    -> LIMIT 1;
++-------------+-----------+
+| category    | Revenue   |
++-------------+-----------+
+| Electronics | 316000.00 |
++-------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT *
+    -> FROM products
+    -> WHERE stock_quantity < 5;
++------------+-----------------+-------------+----------+----------------+----------+--------------------+---------------------+----------------+
+| product_id | product_name    | category    | price    | stock_quantity | supplier | product_added_date | discount_percentage | product_status |
++------------+-----------------+-------------+----------+----------------+----------+--------------------+---------------------+----------------+
+|        111 | Air Conditioner | Electronics | 44000.00 |              4 | CoolTech | 2024-02-03         |                NULL | Available      |
++------------+-----------------+-------------+----------+----------------+----------+--------------------+---------------------+----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT payment_mode,
+    ->        SUM(total_amount)
+    -> FROM sales
+    -> GROUP BY payment_mode;
++--------------+-------------------+
+| payment_mode | SUM(total_amount) |
++--------------+-------------------+
+| UPI          |         208000.00 |
+| Cash         |          49500.00 |
+| Card         |         103000.00 |
++--------------+-------------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT product_id,
+    ->        SUM(quantity)
+    -> FROM sales
+    -> GROUP BY product_id
+    -> ORDER BY SUM(quantity) DESC
+    -> LIMIT 5;
++------------+---------------+
+| product_id | SUM(quantity) |
++------------+---------------+
+|        109 |             3 |
+|        110 |             3 |
+|        112 |             3 |
+|        113 |             3 |
+|        115 |             3 |
++------------+---------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT customer_id,
+    ->        COUNT(DISTINCT product_id)
+    -> FROM sales
+    -> GROUP BY customer_id
+    -> HAVING COUNT(DISTINCT product_id) > 1;
++-------------+----------------------------+
+| customer_id | COUNT(DISTINCT product_id) |
++-------------+----------------------------+
+|           6 |                          2 |
+|           7 |                          2 |
+|           8 |                          2 |
+|           9 |                          2 |
+|          10 |                          2 |
++-------------+----------------------------+
+5 rows in set (0.01 sec)
+
+mysql> SELECT MONTH(sale_date) Month,
+    ->        SUM(total_amount) Revenue,
+    ->        COUNT(*) TotalSales
+    -> FROM sales
+    -> GROUP BY MONTH(sale_date);
++-------+-----------+------------+
+| Month | Revenue   | TotalSales |
++-------+-----------+------------+
+|     3 | 360500.00 |         20 |
++-------+-----------+------------+
+1 row in set (0.01 sec)
